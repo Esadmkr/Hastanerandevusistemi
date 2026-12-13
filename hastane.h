@@ -11,10 +11,6 @@
 #define MAX_CLINICS 21
 #define MAX_DOCTORS 49
 
-#define INPUT_OK 1
-#define INPUT_CANCEL 0
-#define INPUT_BACK -1
-
 typedef struct Patient {
     int id;
     char name[50];
@@ -50,43 +46,36 @@ typedef struct Stack {
     int top;
 } Stack;
 
-// Ortak global degiskenler (main.c icinde tanimli)
 extern Appointment appointments[MAX_RECORDS];
 extern int appCount;
 extern const char *clinics[MAX_CLINICS];
 extern Doctor doctors[MAX_DOCTORS];
 
-// Giris ve secim yardimci fonksiyonlari
-int readInt(const char *prompt, int *outVal, int allowNav);
-int readAlphaString(const char *prompt, char *buffer, int maxLen);
-int selectClinicIndex(int *outIndex);
-int selectDoctorForClinic(int clinicIdx, char *dest);
-int readValidDate(int *outDay, int *outMonth, int *outYear, char *dateDest);
-int selectTimeSlotForDoctor(const char *clinic, const char *doctor, int day, int month, int year, const char *dateStr, int *timeSlotDest);
-
-// AVL, Stack, Siralama ve Arama fonksiyonlari
+// AVL Agaci
 Patient* insertAVL(Patient *node, int id, const char *name, int age);
 Patient* searchAVL(Patient *root, int id);
 const char* getPatientName(Patient *root, int patientId);
 Patient* deleteAVL(Patient *root, int id);
-void inorderAVL(Patient *root);
+void collectPatientsInorder(Patient *root, Patient *list[], int *count, int maxCount);
 
+// Stack (Undo)
 void initStack(Stack *s);
 void push(Stack *s, Action act);
 Action pop(Stack *s);
 
+// Siralama, Arama ve Doktorlar
 void mergeSortAppointments(Appointment arr[], int l, int r);
-void listDoctorsByClinic(int clinicIdx);
+void quickSortDoctors(Doctor arr[], int low, int high);
+int getDoctorsByClinicSorted(int clinicIdx, Doctor outDocs[], int maxDocs);
 int binarySearchAppointment(Appointment arr[], int l, int r, int targetId);
 int removeAppointmentById(int targetId, Appointment *removedOut);
 
-// Menu islem fonksiyonlari (menu_islemleri.c icinde tanimli)
-void menuHastaEkle(Patient **patientRoot);
-void menuHastaAraSil(Patient **patientRoot);
-void menuHastalariListele(Patient *patientRoot);
-void menuRandevuOlustur(Patient *patientRoot, Stack *undoStack);
-void menuRandevuIptalGeriAl(Patient *patientRoot, Stack *undoStack);
-void menuRandevuSiralaAra(Patient *patientRoot);
-void menuDoktorListele(void);
+// Tarih ve 10 dk Slot Kontrolu
+int parseAndValidateDate(const char *dateStr, int *day, int *month, int *year, char *errMsg);
+int getDoctorTimeSlots(const char *clinic, const char *doctor, int day, int month, int year, const char *dateStr, int slots[45], int status[45]);
+
+// CSV Kayit / Yukleme
+void saveCSV(Patient *root);
+void loadCSV(Patient **patientRoot);
 
 #endif
